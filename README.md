@@ -56,7 +56,7 @@ python manage.py seed_demo
 | Propietario | `propietario_demo` | `Prueba123*` |
 | Proveedor | `proveedor_demo` | `Prueba123*` |
 
-Incluye tres proveedores (Patitas Felices en Chapinero, Huellitas Spa en Suba y VetCasa en Kennedy) con 8 servicios, una solicitud pendiente del propietario para su perro Max y un servicio ya finalizado con su reseña.
+Incluye tres proveedores (Patitas Felices en Chapinero, Huellitas Spa en Suba y VetCasa en Kennedy) con 8 servicios, una solicitud pendiente del propietario para su perro Max, un servicio ya finalizado con su reseña y un paseo finalizado de su perra Luna, listo para calificar en las pruebas de usabilidad.
 
 Solo para entornos de prueba: no ejecutar en un sitio de producción.
 
