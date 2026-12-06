@@ -3,7 +3,7 @@ import datetime
 from django.test import Client, TestCase
 
 from accounts.models import User
-from bookings.models import BookingRequest, Notification
+from bookings.models import BookingRequest, Notification, Review
 from catalog.models import Service
 
 PWD = 'Clave12345x'
@@ -58,3 +58,60 @@ class MvpFlowTests(TestCase):
         # RNF-06 control por rol
         self.assertEqual(owner.get('/solicitudes/').status_code, 403)
         self.assertTrue(User.objects.filter(email='p@x.co', role='provider').exists())
+
+
+class IterationTests(TestCase):
+    """Pruebas de la iteración del Sprint 4: HU-11 y mejoras de validación."""
+
+    def setUp(self):
+        self.owner = User.objects.create_user('o@x.co', 'o@x.co', PWD, first_name='Ana', role='owner')
+        self.prov = User.objects.create_user('p@x.co', 'p@x.co', PWD, first_name='Vet', role='provider')
+        from catalog.models import ProviderProfile
+        profile = ProviderProfile.objects.create(user=self.prov, business_name='Vet Feliz', zone='Chapinero')
+        self.service = Service.objects.create(provider=profile, service_type='vet', title='Consulta', reference_price=50000)
+        self.oc, self.pc = Client(), Client()
+        self.oc.force_login(self.owner)
+        self.pc.force_login(self.prov)
+
+    def _booking(self, days, status='confirmed'):
+        return BookingRequest.objects.create(owner=self.owner, service=self.service, pet_name='Rex', pet_species='Perro',
+                                             date=datetime.date.today() + datetime.timedelta(days=days),
+                                             time=datetime.time(10, 0), status=status)
+
+    def test_review_flow(self):
+        b = self._booking(0)
+        # El propietario no puede calificar una reserva que no está finalizada.
+        self.oc.post(f'/mis-reservas/{b.pk}/calificar/', {'rating': 5})
+        self.assertFalse(Review.objects.exists())
+        # El proveedor la finaliza y el propietario recibe un aviso.
+        self.pc.post(f'/solicitudes/{b.pk}/finalizar/')
+        b.refresh_from_db()
+        self.assertEqual(b.status, 'completed')
+        self.assertTrue(Notification.objects.filter(user=self.owner, message__contains='finalizado').exists())
+        # HU-11: califica de 1 a 5 y la reseña aparece en el perfil del proveedor.
+        self.oc.post(f'/mis-reservas/{b.pk}/calificar/', {'rating': 4, 'comment': 'Muy buena atención'})
+        self.assertEqual(Review.objects.get().rating, 4)
+        page = self.oc.get(f'/proveedores/{self.service.provider.pk}/')
+        self.assertContains(page, 'Muy buena atención')
+        self.assertContains(page, '4,0')
+        self.assertContains(self.oc.get('/buscar/'), '4,0')
+        # No puede calificar dos veces el mismo servicio.
+        self.oc.post(f'/mis-reservas/{b.pk}/calificar/', {'rating': 1})
+        self.assertEqual(Review.objects.count(), 1)
+
+    def test_future_booking_cannot_be_completed(self):
+        b = self._booking(3)
+        self.pc.post(f'/solicitudes/{b.pk}/finalizar/')
+        b.refresh_from_db()
+        self.assertEqual(b.status, 'confirmed')
+
+    def test_invalid_price_range_is_reported(self):
+        self.assertContains(self.oc.get('/buscar/?min_price=90000&max_price=10000'), 'no puede ser mayor')
+
+    def test_login_redirects_by_role(self):
+        c = Client()
+        r = c.post('/cuenta/ingresar/', {'username': 'p@x.co', 'password': PWD}, follow=True)
+        self.assertEqual(r.redirect_chain[-1][0], '/panel/')
+        c = Client()
+        r = c.post('/cuenta/ingresar/', {'username': 'o@x.co', 'password': PWD}, follow=True)
+        self.assertEqual(r.redirect_chain[-1][0], '/buscar/')
