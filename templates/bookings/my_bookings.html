@@ -12,6 +12,10 @@
     </div>
     {% if b.status == 'pending' or b.status == 'confirmed' %}
     <form method="post" action="{% url 'bookings:cancel' b.pk %}">{% csrf_token %}<button class="btn danger">Cancelar</button></form>
+    {% elif b.can_be_reviewed %}
+    <a class="btn" href="{% url 'bookings:review' b.pk %}">Calificar servicio</a>
+    {% elif b.review %}
+    <span class="stars" aria-label="Calificaste con {{ b.review.rating }} de 5">{{ b.review.rating }} ★ · Ya calificaste</span>
     {% endif %}
   </div>
 {% empty %}<p class="muted">Aún no tienes solicitudes. <a href="{% url 'catalog:search' %}">Busca un servicio</a>.</p>{% endfor %}

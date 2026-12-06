@@ -13,6 +13,13 @@ class ProviderProfile(models.Model):
     def __str__(self):
         return self.business_name
 
+    def rating_summary(self):
+        """HU-11: promedio y número de reseñas del proveedor."""
+        from django.db.models import Avg, Count
+        from bookings.models import Review
+        data = Review.objects.filter(booking__service__provider=self).aggregate(avg=Avg('rating'), total=Count('id'))
+        return {'avg': round(data['avg'], 1) if data['avg'] else None, 'total': data['total']}
+
 
 class Service(models.Model):
     class Type(models.TextChoices):

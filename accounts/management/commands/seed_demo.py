@@ -3,7 +3,7 @@ import datetime
 from django.contrib.auth import get_user_model
 from django.core.management.base import BaseCommand
 
-from bookings.models import BookingRequest
+from bookings.models import BookingRequest, Review
 from catalog.models import ProviderProfile, Service
 
 User = get_user_model()
@@ -15,6 +15,13 @@ SERVICES = [
     ('grooming', 'Baño y peluquería', 'Baño, corte de pelo y limpieza de oídos.', 45000),
     ('walk', 'Paseo de 1 hora', 'Paseo en parque cercano con recogida a domicilio.', 20000),
     ('sitting', 'Cuidado temporal por día', 'Cuidado en casa del proveedor, incluye alimentación.', 55000),
+]
+
+EXTRA_PROVIDERS = [
+    ('proveedor_demo2', 'Diana', 'Huellitas Spa', 'Suba', [
+        ('grooming', 'Baño y corte para perros pequeños', 38000), ('walk', 'Paseo grupal de 45 minutos', 15000)]),
+    ('proveedor_demo3', 'Andrés', 'VetCasa', 'Kennedy', [
+        ('vet', 'Consulta veterinaria a domicilio', 70000), ('sitting', 'Guardería de día', 40000)]),
 ]
 
 
@@ -54,6 +61,32 @@ class Command(BaseCommand):
                 defaults={'service_type': service_type, 'description': description, 'reference_price': price},
             )
             services.append(service)
+
+        # Otros proveedores para que la búsqueda y los filtros tengan con qué comparar.
+        for username, first, business, zone, items in EXTRA_PROVIDERS:
+            u, _ = User.objects.get_or_create(
+                username=username,
+                defaults={'email': f'{username}@petcare.test', 'first_name': first, 'role': User.Role.PROVIDER},
+            )
+            u.set_password(PASSWORD)
+            u.save()
+            p, _ = ProviderProfile.objects.get_or_create(
+                user=u, defaults={'business_name': business, 'zone': zone, 'schedule': 'Lun a Vie, 7:00 a 19:00',
+                                  'description': f'Servicios para mascotas en {zone}.'},
+            )
+            for service_type, title, price in items:
+                Service.objects.get_or_create(provider=p, title=title,
+                                              defaults={'service_type': service_type, 'reference_price': price})
+
+        # Un servicio ya finalizado y calificado (HU-11), para ver reseñas en el perfil.
+        done, _ = BookingRequest.objects.get_or_create(
+            owner=owner, service=services[0], pet_name='Max', status=BookingRequest.Status.COMPLETED,
+            defaults={'pet_species': 'Perro - Golden Retriever',
+                      'date': datetime.date.today() - datetime.timedelta(days=7),
+                      'time': datetime.time(9, 0)},
+        )
+        Review.objects.get_or_create(booking=done, defaults={
+            'rating': 5, 'comment': 'Muy amables y puntuales. Me explicaron todo el plan de vacunas.'})
 
         BookingRequest.objects.get_or_create(
             owner=owner, service=services[1], pet_name='Max',

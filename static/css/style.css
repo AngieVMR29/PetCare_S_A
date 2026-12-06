@@ -32,3 +32,4 @@ input,select,textarea{width:100%;padding:.5rem;border:1px solid var(--bd);border
 .hero h1{margin:.2rem}
 .row{display:flex;gap:.5rem;flex-wrap:wrap;align-items:center}
 @media(max-width:480px){main{padding:.7rem}}
+.stars{color:var(--amb);font-weight:700}

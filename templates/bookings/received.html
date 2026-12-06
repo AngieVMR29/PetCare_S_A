@@ -15,7 +15,10 @@
         <input name="reason" placeholder="Motivo (opcional)" style="width:14rem"><button class="btn danger">Rechazar</button>
       </form>
     </div>
+    {% elif b.can_be_completed %}
+    <form method="post" action="{% url 'bookings:complete' b.pk %}" style="margin-top:.5rem">{% csrf_token %}<button class="btn sec">Marcar como finalizado</button></form>
     {% endif %}
+    {% if b.review %}<p class="stars">{{ b.review.rating }} ★ «{{ b.review.comment }}»</p>{% endif %}
   </div>
 {% empty %}<p class="muted">No has recibido solicitudes.</p>{% endfor %}
 {% endblock %}

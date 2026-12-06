@@ -3,6 +3,7 @@
 {% block content %}
 <h2>Buscar servicios</h2>
 <form method="get" class="card filters">
+  {% if form.non_field_errors %}<div class="msg error full">{{ form.non_field_errors|join:" " }}</div>{% endif %}
   <div>{{ form.service_type.label_tag }}{{ form.service_type }}</div>
   <div>{{ form.zone.label_tag }}{{ form.zone }}</div>
   <div>{{ form.min_price.label_tag }}{{ form.min_price }}</div>
@@ -15,6 +16,7 @@
     <span class="muted">{{ s.get_service_type_display }}</span>
     <h3>{{ s.title }}</h3>
     <p>{{ s.provider.business_name }} · {{ s.provider.zone }}</p>
+    {% if s.rating %}<p class="stars">{{ s.rating.avg|floatformat:1 }} ★ <span class="muted">({{ s.rating.total }})</span></p>{% else %}<p class="muted">Sin reseñas aún</p>{% endif %}
     <p class="price">${{ s.reference_price|floatformat:0 }} COP</p>
     <a class="btn" href="{% url 'catalog:provider_detail' s.provider.pk %}">Ver perfil</a>
   </div>

@@ -11,5 +11,7 @@ urlpatterns = [
     path('solicitudes/', views.received_requests, name='received'),
     path('solicitudes/<int:pk>/aceptar/', views.accept_booking, name='accept'),
     path('solicitudes/<int:pk>/rechazar/', views.reject_booking, name='reject'),
+    path('mis-reservas/<int:pk>/calificar/', views.review_booking, name='review'),
+    path('solicitudes/<int:pk>/finalizar/', views.complete_booking, name='complete'),
     path('notificaciones/', views.notifications, name='notifications'),
 ]

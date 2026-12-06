@@ -1,7 +1,7 @@
 from django import forms
 from django.utils import timezone
 
-from .models import BookingRequest
+from .models import BookingRequest, Review
 
 
 class BookingForm(forms.ModelForm):
@@ -20,6 +20,26 @@ class BookingForm(forms.ModelForm):
             raise forms.ValidationError('La fecha no puede ser pasada.')
         return date
 
+    def clean(self):
+        # Mejora de la iteración: una reserva para hoy no puede tener una hora que ya pasó.
+        data = super().clean()
+        date, time = data.get('date'), data.get('time')
+        if date and time and date == timezone.localdate():
+            now = timezone.localtime().time()
+            if time <= now:
+                self.add_error('time', 'La hora ya pasó. Elige una hora posterior a la actual.')
+        return data
+
 
 class RejectForm(forms.Form):
     reason = forms.CharField(label='Motivo (opcional)', required=False, max_length=255)
+
+
+class ReviewForm(forms.ModelForm):
+    class Meta:
+        model = Review
+        fields = ('rating', 'comment')
+        widgets = {
+            'rating': forms.RadioSelect,
+            'comment': forms.Textarea(attrs={'rows': 3, 'placeholder': '¿Cómo te fue con el servicio?'}),
+        }
