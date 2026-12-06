@@ -10,6 +10,7 @@ class BookingRequest(models.Model):
         CONFIRMED = 'confirmed', 'Confirmada'
         REJECTED = 'rejected', 'Rechazada'
         CANCELLED = 'cancelled', 'Cancelada'
+        COMPLETED = 'completed', 'Finalizada'
 
     owner = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name='bookings')
     service = models.ForeignKey(Service, on_delete=models.CASCADE, related_name='bookings')
@@ -27,6 +28,32 @@ class BookingRequest(models.Model):
 
     def __str__(self):
         return f'{self.pet_name} – {self.service.title} ({self.get_status_display()})'
+
+    @property
+    def can_be_completed(self):
+        """El proveedor marca como finalizada una reserva confirmada cuya fecha ya llegó."""
+        from django.utils import timezone
+        return self.status == self.Status.CONFIRMED and self.date <= timezone.localdate()
+
+    @property
+    def can_be_reviewed(self):
+        """HU-11: solo se califica un servicio finalizado y una sola vez."""
+        return self.status == self.Status.COMPLETED and not hasattr(self, 'review')
+
+
+class Review(models.Model):
+    """HU-11: calificación de 1 a 5 y reseña de un servicio finalizado."""
+
+    booking = models.OneToOneField(BookingRequest, on_delete=models.CASCADE, related_name='review')
+    rating = models.PositiveSmallIntegerField('Calificación', choices=[(i, str(i)) for i in range(1, 6)])
+    comment = models.TextField('Reseña', max_length=500, blank=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ['-created_at']
+
+    def __str__(self):
+        return f'{self.rating}/5 – {self.booking.service.title}'
 
 
 class Notification(models.Model):
