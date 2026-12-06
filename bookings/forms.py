@@ -42,10 +42,17 @@ class RejectForm(forms.Form):
 
 
 class ReviewForm(forms.ModelForm):
+    # Sin opción vacía ("Select an option"): solo de 5 a 1 estrellas, con texto que explica cada valor.
+    rating = forms.TypedChoiceField(
+        label='Calificación', coerce=int,
+        choices=[(5, '★★★★★ Excelente'), (4, '★★★★ Bueno'), (3, '★★★ Regular'), (2, '★★ Malo'), (1, '★ Muy malo')],
+        widget=forms.RadioSelect(attrs={'class': 'choices'}),
+        error_messages={'required': 'Elige de 1 a 5 estrellas.'},
+    )
+
     class Meta:
         model = Review
         fields = ('rating', 'comment')
         widgets = {
-            'rating': forms.RadioSelect,
             'comment': forms.Textarea(attrs={'rows': 3, 'placeholder': '¿Cómo te fue con el servicio?'}),
         }
