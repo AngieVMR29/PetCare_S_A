@@ -36,7 +36,7 @@ python manage.py runserver
 
 Luego abrir http://127.0.0.1:8000. El panel de administración está en `/admin/`.
 
-Pruebas automáticas (recorren el flujo completo del MVP):
+Pruebas automáticas (8 pruebas: flujo completo del MVP, calificaciones y mejoras de la iteración):
 
 ```
 python manage.py test
@@ -56,7 +56,7 @@ python manage.py seed_demo
 | Propietario | `propietario_demo` | `Prueba123*` |
 | Proveedor | `proveedor_demo` | `Prueba123*` |
 
-Incluye el negocio "Patitas Felices" (Chapinero) con 4 servicios (veterinaria, peluquería, paseo y cuidado temporal) y una solicitud de reserva pendiente del propietario para su perro Max.
+Incluye tres proveedores (Patitas Felices en Chapinero, Huellitas Spa en Suba y VetCasa en Kennedy) con 8 servicios, una solicitud pendiente del propietario para su perro Max y un servicio ya finalizado con su reseña.
 
 Solo para entornos de prueba: no ejecutar en un sitio de producción.
 
@@ -74,14 +74,24 @@ Solo para entornos de prueba: no ejecutar en un sitio de producción.
 | HU-08 | Aceptar o rechazar solicitudes | Hecha |
 | HU-09 | Estado, historial y cancelación | Hecha |
 | HU-10 | Notificaciones (en plataforma y por correo) | Hecha |
-| HU-11 | Calificación y reseña | Pendiente (Sprint 4) |
+| HU-11 | Calificación y reseña (el proveedor marca el servicio como finalizado y el propietario lo califica) | Hecha (Sprint 4) |
 
-Otros requisitos pendientes: recuperar contraseña (RF-03), registro de mascotas (RF-14) y moderación desde una vista propia (RF-16, hoy se hace desde `/admin/`).
+Otros requisitos pendientes: recuperar contraseña (RF-03) y registro de mascotas (RF-14). La moderación de usuarios, servicios y reseñas (RF-16) se hace desde `/admin/`.
+
+## Iteración del Sprint 4 (Actividad 3)
+
+- HU-11: calificación de 1 a 5 y reseña; promedio visible en la búsqueda, el perfil y el panel del proveedor.
+- Guía de estilos aplicada al CSS: contraste del estado Pendiente y de los campos, foco visible, categorías en cuadrícula, botones de filtro en su propia fila.
+- Precios con formato colombiano ($45.000 COP) y contador de resultados.
+- Registro con consentimiento explícito de datos (RNF-07), rol con botones de opción y ayuda de contraseña corta.
+- Validaciones: rango de precio invertido y hora pasada para reservas del mismo día.
+- Después de ingresar, cada rol llega a su pantalla principal.
+- Configuración por variables de entorno para publicar (`DJANGO_SECRET_KEY`, `DJANGO_DEBUG`, `DJANGO_ALLOWED_HOSTS`).
 
 ## Pendiente para publicar (PythonAnywhere)
 
-- Leer `SECRET_KEY`, `DEBUG` y `ALLOWED_HOSTS` desde variables de entorno.
-- Definir `STATIC_ROOT` y ejecutar `collectstatic`.
+- Definir las variables de entorno `DJANGO_SECRET_KEY`, `DJANGO_DEBUG=0` y `DJANGO_ALLOWED_HOSTS`.
+- Ejecutar `collectstatic` (ya está definido `STATIC_ROOT`).
 - Configurar un servicio real de correo (hoy los correos salen por consola).
 - Ejecutar `migrate` en el servidor, que crea una base de datos nueva y vacía.
 
