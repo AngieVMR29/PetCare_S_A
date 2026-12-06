@@ -1,4 +1,5 @@
 {% extends 'base.html' %}
+{% load petcare %}
 {% block title %}Buscar servicios · PetCare{% endblock %}
 {% block content %}
 <h2>Buscar servicios</h2>
@@ -8,16 +9,17 @@
   <div>{{ form.zone.label_tag }}{{ form.zone }}</div>
   <div>{{ form.min_price.label_tag }}{{ form.min_price }}</div>
   <div>{{ form.max_price.label_tag }}{{ form.max_price }}</div>
-  <div class="row"><button class="btn">Filtrar</button><a class="btn sec" href="{% url 'catalog:search' %}">Quitar filtros</a></div>
+  <div class="actions"><button class="btn">Filtrar</button><a class="btn sec" href="{% url 'catalog:search' %}">Quitar filtros</a></div>
 </form>
+<p class="count" role="status">{{ services|length }} servicio{{ services|length|pluralize }} encontrado{{ services|length|pluralize }}</p>
 <div class="grid">
 {% for s in services %}
   <div class="card">
     <span class="muted">{{ s.get_service_type_display }}</span>
     <h3>{{ s.title }}</h3>
     <p>{{ s.provider.business_name }} · {{ s.provider.zone }}</p>
-    {% if s.rating %}<p class="stars">{{ s.rating.avg|floatformat:1 }} ★ <span class="muted">({{ s.rating.total }})</span></p>{% else %}<p class="muted">Sin reseñas aún</p>{% endif %}
-    <p class="price">${{ s.reference_price|floatformat:0 }} COP</p>
+    {% if s.rating %}<p><span class="stars" aria-hidden="true">{{ s.rating.avg|stars }}</span> <strong>{{ s.rating.avg|floatformat:1 }}</strong> <span class="muted">({{ s.rating.total }} reseña{{ s.rating.total|pluralize }})</span></p>{% else %}<p class="muted">Sin reseñas aún</p>{% endif %}
+    <p class="price">{{ s.reference_price|cop }} COP</p>
     <a class="btn" href="{% url 'catalog:provider_detail' s.provider.pk %}">Ver perfil</a>
   </div>
 {% empty %}

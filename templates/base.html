@@ -7,28 +7,31 @@
   <link rel="stylesheet" href="{% static 'css/style.css' %}">
 </head>
 <body>
+<a class="skip" href="#contenido">Saltar al contenido</a>
+{% with p=request.path %}
 <header class="nav">
   <a class="brand" href="{% url 'home' %}">🐾 PetCare</a>
-  <nav>
-    <a href="{% url 'catalog:search' %}">Buscar servicios</a>
+  <nav aria-label="Principal">
+    <a href="{% url 'catalog:search' %}" {% if p == '/buscar/' %}aria-current="page"{% endif %}>Buscar servicios</a>
     {% if user.is_authenticated %}
       {% if user.is_provider %}
-        <a href="{% url 'catalog:dashboard' %}">Mi panel</a>
-        <a href="{% url 'bookings:received' %}">Solicitudes</a>
+        <a href="{% url 'catalog:dashboard' %}" {% if p == '/panel/' %}aria-current="page"{% endif %}>Mi panel</a>
+        <a href="{% url 'bookings:received' %}" {% if p == '/solicitudes/' %}aria-current="page"{% endif %}>Solicitudes</a>
       {% elif user.is_owner %}
-        <a href="{% url 'bookings:my_bookings' %}">Mis reservas</a>
+        <a href="{% url 'bookings:my_bookings' %}" {% if p == '/mis-reservas/' %}aria-current="page"{% endif %}>Mis reservas</a>
       {% endif %}
       {% if user.is_platform_admin %}<a href="{% url 'admin:index' %}">Administración</a>{% endif %}
-      <a href="{% url 'bookings:notifications' %}">Avisos{% if unread_count %} <span class="badge">{{ unread_count }}</span>{% endif %}</a>
+      <a href="{% url 'bookings:notifications' %}" {% if p == '/notificaciones/' %}aria-current="page"{% endif %}>Avisos{% if unread_count %} <span class="badge" aria-label="{{ unread_count }} sin leer">{{ unread_count }}</span>{% endif %}</a>
       <form method="post" action="{% url 'accounts:logout' %}">{% csrf_token %}<button class="linkbtn">Salir ({{ user.first_name|default:user.email }})</button></form>
     {% else %}
-      <a href="{% url 'accounts:login' %}">Ingresar</a>
-      <a href="{% url 'accounts:register' %}">Registrarse</a>
+      <a href="{% url 'accounts:login' %}" {% if p == '/cuenta/ingresar/' %}aria-current="page"{% endif %}>Ingresar</a>
+      <a href="{% url 'accounts:register' %}" {% if p == '/cuenta/registro/' %}aria-current="page"{% endif %}>Registrarse</a>
     {% endif %}
   </nav>
 </header>
-<main>
-  {% for m in messages %}<div class="msg {{ m.tags }}">{{ m }}</div>{% endfor %}
+{% endwith %}
+<main id="contenido">
+  {% for m in messages %}<div class="msg {{ m.tags }}" role="status">{{ m }}</div>{% endfor %}
   {% block content %}{% endblock %}
 </main>
 </body>

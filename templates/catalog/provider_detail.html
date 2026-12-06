@@ -1,9 +1,11 @@
 {% extends 'base.html' %}
+{% load petcare %}
 {% block title %}{{ provider.business_name }} · PetCare{% endblock %}
 {% block content %}
+<p><a href="{% url 'catalog:search' %}">← Volver a los resultados</a></p>
 <div class="card">
   <h2>{{ provider.business_name }}</h2>
-  {% if rating.total %}<p class="stars">{{ rating.avg|floatformat:1 }} ★ <span class="muted">({{ rating.total }} reseña{{ rating.total|pluralize }})</span></p>
+  {% if rating.total %}<p><span class="stars" aria-hidden="true">{{ rating.avg|stars }}</span> <strong>{{ rating.avg|floatformat:1 }}</strong> <span class="muted">({{ rating.total }} reseña{{ rating.total|pluralize }})</span></p>
   {% else %}<p class="muted">Aún sin reseñas.</p>{% endif %}
   <p>{{ provider.description|default:"Sin descripción." }}</p>
   <p class="muted">📍 {{ provider.zone }}{% if provider.schedule %} · 🕒 {{ provider.schedule }}{% endif %}{% if provider.phone %} · 📞 {{ provider.phone }}{% endif %}</p>
@@ -13,18 +15,20 @@
   <div class="card">
     <strong>{{ s.title }}</strong> <span class="muted">({{ s.get_service_type_display }})</span>
     <p>{{ s.description }}</p>
-    <p class="price">${{ s.reference_price|floatformat:0 }} COP <span class="muted">precio de referencia</span></p>
+    <p class="price">{{ s.reference_price|cop }} COP <span class="muted">precio de referencia</span></p>
     {% if user.is_authenticated and user.is_owner %}
       <a class="btn" href="{% url 'bookings:create' s.pk %}">Solicitar servicio</a>
     {% elif not user.is_authenticated %}
       <a class="btn" href="{% url 'accounts:login' %}?next={% url 'bookings:create' s.pk %}">Ingresa para solicitar</a>
+    {% elif user.is_provider %}
+      <p class="muted">Ingresa como propietario para solicitar este servicio.</p>
     {% endif %}
   </div>
 {% empty %}<p class="muted">Este proveedor no tiene servicios activos.</p>{% endfor %}
 <h3>Reseñas</h3>
 {% for r in reviews %}
   <div class="card">
-    <span class="stars" aria-label="{{ r.rating }} de 5">{{ r.rating }} ★</span> <strong>{{ r.booking.owner.first_name }}</strong>
+    <span class="stars" aria-label="{{ r.rating }} de 5">{{ r.rating|stars }}</span> <strong>{{ r.booking.owner.first_name }}</strong>
     <span class="muted">· {{ r.booking.service.title }} · {{ r.created_at|date:"d/m/Y" }}</span>
     {% if r.comment %}<p>{{ r.comment }}</p>{% endif %}
   </div>

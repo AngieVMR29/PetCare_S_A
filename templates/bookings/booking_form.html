@@ -1,9 +1,10 @@
 {% extends 'base.html' %}
+{% load petcare %}
 {% block title %}Solicitar servicio · PetCare{% endblock %}
 {% block content %}
-<div class="card" style="max-width:520px;margin:auto">
+<div class="card narrow">
   <h2>Solicitar: {{ service.title }}</h2>
-  <p class="muted">{{ service.provider.business_name }} · ${{ service.reference_price|floatformat:0 }} COP</p>
+  <p class="muted">{{ service.provider.business_name }} · {{ service.reference_price|cop }} COP</p>
   <form method="post">{% csrf_token %}
     {{ form.as_p }}
     <button class="btn">Enviar solicitud</button>

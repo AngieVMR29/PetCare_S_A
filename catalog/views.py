@@ -12,7 +12,9 @@ from .models import ProviderProfile, Service
 
 
 def home(request):
-    return render(request, 'home.html', {'types': Service.Type.choices})
+    icons = {'vet': '🩺', 'grooming': '✂️', 'walk': '🦮', 'sitting': '🏠'}
+    types = [(value, label, icons.get(value, '🐾')) for value, label in Service.Type.choices]
+    return render(request, 'home.html', {'types': types})
 
 
 def search(request):
