@@ -7,8 +7,8 @@ from accounts.decorators import role_required
 from accounts.models import User
 from catalog.models import Service
 
-from .forms import BookingForm, RejectForm
-from .models import BookingRequest, Notification
+from .forms import BookingForm, RejectForm, ReviewForm
+from .models import BookingRequest, Notification, Review
 from .notifications import notify
 
 Status = BookingRequest.Status
@@ -48,10 +48,34 @@ def cancel_booking(request, pk):
     return redirect('bookings:my_bookings')
 
 
+@role_required(User.Role.OWNER)
+def review_booking(request, pk):
+    """HU-11: el propietario califica y reseña un servicio finalizado (una sola vez)."""
+    booking = get_object_or_404(BookingRequest, pk=pk, owner=request.user)
+    if not booking.can_be_reviewed:
+        messages.error(request, 'Solo puedes calificar una vez un servicio finalizado.')
+        return redirect('bookings:my_bookings')
+    form = ReviewForm(request.POST or None)
+    if request.method == 'POST' and form.is_valid():
+        review = form.save(commit=False)
+        review.booking = booking
+        review.save()
+        notify(booking.service.provider.user,
+               f'{request.user.first_name} calificó «{booking.service.title}» con {review.rating} de 5.')
+        messages.success(request, '¡Gracias! Tu reseña ya aparece en el perfil del proveedor.')
+        return redirect('bookings:my_bookings')
+    return render(request, 'bookings/review_form.html', {'form': form, 'booking': booking})
+
+
 @role_required(User.Role.PROVIDER)
 def received_requests(request):
-    """HU-08: solicitudes recibidas por el proveedor."""
-    bookings = BookingRequest.objects.filter(service__provider__user=request.user).select_related('service', 'owner')
+    """HU-08: solicitudes recibidas por el proveedor (las pendientes primero)."""
+    from django.db.models import Case, IntegerField, Value, When
+    bookings = (BookingRequest.objects.filter(service__provider__user=request.user)
+                .select_related('service', 'owner')
+                .annotate(pending_first=Case(When(status=Status.PENDING, then=Value(0)), default=Value(1),
+                                             output_field=IntegerField()))
+                .order_by('pending_first', 'date', 'time'))
     return render(request, 'bookings/received.html', {'bookings': bookings, 'reject_form': RejectForm()})
 
 
@@ -69,6 +93,19 @@ def _respond(request, pk, new_status):
     booking.save()
     notify(booking.owner, msg)
     messages.success(request, f'Solicitud {booking.get_status_display().lower()}.')
+    return redirect('bookings:received')
+
+
+@role_required(User.Role.PROVIDER)
+def complete_booking(request, pk):
+    """El proveedor marca como finalizado un servicio confirmado; así el propietario puede calificarlo."""
+    booking = get_object_or_404(BookingRequest, pk=pk, service__provider__user=request.user)
+    if request.method == 'POST' and booking.can_be_completed:
+        booking.status = Status.COMPLETED
+        booking.save(update_fields=['status'])
+        notify(booking.owner, f'Tu servicio «{booking.service.title}» del {booking.date} quedó finalizado. '
+                              f'Ya puedes calificarlo en Mis reservas.')
+        messages.success(request, 'Servicio marcado como finalizado.')
     return redirect('bookings:received')
 
 

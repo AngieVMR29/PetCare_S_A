@@ -1,5 +1,6 @@
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
+from django.db.models import Avg, Count
 from django.shortcuts import get_object_or_404, redirect, render
 
 from accounts.decorators import role_required
@@ -28,6 +29,16 @@ def search(request):
             services = services.filter(reference_price__gte=data['min_price'])
         if data['max_price'] is not None:
             services = services.filter(reference_price__lte=data['max_price'])
+    # HU-11: promedio de calificaciones por proveedor, en una sola consulta, para mostrarlo en cada tarjeta.
+    from bookings.models import Review
+    ratings = {
+        r['booking__service__provider']: r
+        for r in Review.objects.values('booking__service__provider').annotate(avg=Avg('rating'), total=Count('id'))
+    }
+    services = list(services)
+    for s in services:
+        r = ratings.get(s.provider_id)
+        s.rating = {'avg': round(r['avg'], 1), 'total': r['total']} if r else None
     return render(request, 'catalog/search.html', {'form': form, 'services': services})
 
 
@@ -35,7 +46,12 @@ def provider_detail(request, pk):
     """HU-06: perfil detallado del proveedor."""
     provider = get_object_or_404(ProviderProfile, pk=pk)
     services = provider.services.filter(is_active=True)
-    return render(request, 'catalog/provider_detail.html', {'provider': provider, 'services': services})
+    from bookings.models import Review
+    reviews = (Review.objects.filter(booking__service__provider=provider)
+               .select_related('booking__owner', 'booking__service')[:10])
+    return render(request, 'catalog/provider_detail.html', {
+        'provider': provider, 'services': services, 'reviews': reviews, 'rating': provider.rating_summary(),
+    })
 
 
 # ---- Panel del proveedor -------------------------------------------------

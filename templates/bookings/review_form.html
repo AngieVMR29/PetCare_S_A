@@ -1,0 +1,13 @@
+{% extends 'base.html' %}
+{% block title %}Calificar servicio · PetCare{% endblock %}
+{% block content %}
+<div class="card narrow">
+  <h2>Calificar: {{ booking.service.title }}</h2>
+  <p class="muted">{{ booking.service.provider.business_name }} · {{ booking.pet_name }} · {{ booking.date|date:"d/m/Y" }}</p>
+  <form method="post">{% csrf_token %}
+    {{ form.as_p }}
+    <button class="btn">Publicar reseña</button>
+    <a class="btn sec" href="{% url 'bookings:my_bookings' %}">Cancelar</a>
+  </form>
+</div>
+{% endblock %}

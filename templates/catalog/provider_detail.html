@@ -3,6 +3,8 @@
 {% block content %}
 <div class="card">
   <h2>{{ provider.business_name }}</h2>
+  {% if rating.total %}<p class="stars">{{ rating.avg|floatformat:1 }} ★ <span class="muted">({{ rating.total }} reseña{{ rating.total|pluralize }})</span></p>
+  {% else %}<p class="muted">Aún sin reseñas.</p>{% endif %}
   <p>{{ provider.description|default:"Sin descripción." }}</p>
   <p class="muted">📍 {{ provider.zone }}{% if provider.schedule %} · 🕒 {{ provider.schedule }}{% endif %}{% if provider.phone %} · 📞 {{ provider.phone }}{% endif %}</p>
 </div>
@@ -19,4 +21,12 @@
     {% endif %}
   </div>
 {% empty %}<p class="muted">Este proveedor no tiene servicios activos.</p>{% endfor %}
+<h3>Reseñas</h3>
+{% for r in reviews %}
+  <div class="card">
+    <span class="stars" aria-label="{{ r.rating }} de 5">{{ r.rating }} ★</span> <strong>{{ r.booking.owner.first_name }}</strong>
+    <span class="muted">· {{ r.booking.service.title }} · {{ r.created_at|date:"d/m/Y" }}</span>
+    {% if r.comment %}<p>{{ r.comment }}</p>{% endif %}
+  </div>
+{% empty %}<p class="muted">Cuando los propietarios califiquen sus servicios, las reseñas aparecerán aquí.</p>{% endfor %}
 {% endblock %}
