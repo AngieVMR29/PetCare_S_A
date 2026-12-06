@@ -13,7 +13,7 @@
     <div class="row" style="margin-top:.5rem">
       <form method="post" action="{% url 'bookings:accept' b.pk %}">{% csrf_token %}<button class="btn">Aceptar</button></form>
       <form method="post" action="{% url 'bookings:reject' b.pk %}" class="reject">{% csrf_token %}
-        <input name="reason" placeholder="Motivo del rechazo (opcional)" aria-label="Motivo del rechazo (opcional)"><button class="btn danger">Rechazar</button>
+        <input name="reason" placeholder="Motivo (opcional)" aria-label="Motivo del rechazo (opcional)"><button class="btn danger">Rechazar</button>
       </form>
     </div>
     {% elif b.can_be_completed %}
