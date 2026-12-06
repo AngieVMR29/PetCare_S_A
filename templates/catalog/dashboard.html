@@ -1,15 +1,17 @@
 {% extends 'base.html' %}
+{% load petcare %}
 {% block title %}Mi panel · PetCare{% endblock %}
 {% block content %}
 <h2>{{ profile.business_name }}</h2>
+{% with r=profile.rating_summary %}<p>{% if r.total %}<span class="stars" aria-hidden="true">{{ r.avg|stars }}</span> <strong>{{ r.avg|floatformat:1 }}</strong> <span class="muted">({{ r.total }} reseña{{ r.total|pluralize }})</span>{% else %}<span class="muted">Aún sin reseñas</span>{% endif %}</p>{% endwith %}
 <p class="row">
   <a class="btn sec" href="{% url 'catalog:profile_edit' %}">Editar perfil</a>
   <a class="btn" href="{% url 'catalog:service_new' %}">Publicar servicio</a>
   <a class="btn sec" href="{% url 'bookings:received' %}">Solicitudes pendientes: {{ pending }}</a>
 </p>
 {% for s in services %}
-  <div class="card row" style="justify-content:space-between">
-    <div><strong>{{ s.title }}</strong> <span class="muted">{{ s.get_service_type_display }} · ${{ s.reference_price|floatformat:0 }}</span>
+  <div class="card row between">
+    <div><strong>{{ s.title }}</strong> <span class="muted">{{ s.get_service_type_display }} · {{ s.reference_price|cop }} COP</span>
       {% if not s.is_active %}<span class="st">Desactivado</span>{% endif %}</div>
     <div class="row">
       <a class="btn sec" href="{% url 'catalog:service_edit' s.pk %}">Editar</a>
