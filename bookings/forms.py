@@ -14,6 +14,12 @@ class BookingForm(forms.ModelForm):
             'notes': forms.Textarea(attrs={'rows': 3}),
         }
 
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        # Mejora de usabilidad: el calendario del navegador no deja elegir días pasados.
+        self.fields['date'].widget.attrs['min'] = timezone.localdate().isoformat()
+        self.fields['pet_species'].widget.attrs['placeholder'] = 'Ej: Perro - Criollo'
+
     def clean_date(self):
         date = self.cleaned_data['date']
         if date < timezone.localdate():

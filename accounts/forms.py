@@ -11,11 +11,25 @@ class RegisterForm(UserCreationForm):
 
     first_name = forms.CharField(label='Nombre', max_length=150)
     email = forms.EmailField(label='Correo electrónico')
-    role = forms.ChoiceField(label='Soy', choices=ROLE_CHOICES)
+    role = forms.ChoiceField(label='Soy', choices=ROLE_CHOICES, initial=User.Role.OWNER,
+                             widget=forms.RadioSelect(attrs={'class': 'choices'}))
+    # RNF-07: consentimiento explícito (antes era solo un texto informativo).
+    consent = forms.BooleanField(
+        label='Autorizo el tratamiento de mis datos personales conforme a la Ley 1581 de 2012.',
+        error_messages={'required': 'Debes autorizar el tratamiento de datos para crear la cuenta.'},
+    )
 
     class Meta:
         model = User
         fields = ('first_name', 'email', 'role')
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        # Mejora de usabilidad: una sola ayuda corta en lugar de la lista larga de reglas.
+        self.fields['password1'].help_text = 'Mínimo 8 caracteres, que no sean solo números.'
+        self.fields['password2'].label = 'Repite la contraseña'
+        self.fields['password2'].help_text = ''
+        self.fields['email'].widget.attrs.update({'autocomplete': 'email', 'inputmode': 'email'})
 
     def clean_email(self):
         email = self.cleaned_data['email'].lower()

@@ -16,9 +16,9 @@ class MvpFlowTests(TestCase):
         prov, owner = Client(), Client()
 
         # HU-01 registro de ambos roles
-        r = prov.post('/cuenta/registro/', {'first_name': 'Vet', 'email': 'p@x.co', 'role': 'provider', 'password1': PWD, 'password2': PWD})
+        r = prov.post('/cuenta/registro/', {'first_name': 'Vet', 'email': 'p@x.co', 'role': 'provider', 'password1': PWD, 'password2': PWD, 'consent': 'on'})
         self.assertEqual(r.status_code, 302)
-        r = owner.post('/cuenta/registro/', {'first_name': 'Ana', 'email': 'o@x.co', 'role': 'owner', 'password1': PWD, 'password2': PWD})
+        r = owner.post('/cuenta/registro/', {'first_name': 'Ana', 'email': 'o@x.co', 'role': 'owner', 'password1': PWD, 'password2': PWD, 'consent': 'on'})
         self.assertEqual(r.status_code, 302)
 
         # HU-03 perfil y servicio
@@ -115,3 +115,28 @@ class IterationTests(TestCase):
         c = Client()
         r = c.post('/cuenta/ingresar/', {'username': 'o@x.co', 'password': PWD}, follow=True)
         self.assertEqual(r.redirect_chain[-1][0], '/buscar/')
+
+
+class UsabilityImprovementsTests(TestCase):
+    """Mejoras de interfaz de la iteración (RNF-07, H-05 y H-06 de la Actividad 2)."""
+
+    def test_register_requires_explicit_consent(self):
+        c = Client()
+        r = c.post('/cuenta/registro/', {'first_name': 'Ana', 'email': 'a@x.co', 'role': 'owner',
+                                          'password1': PWD, 'password2': PWD})
+        self.assertContains(r, 'Debes autorizar el tratamiento de datos')
+        self.assertFalse(User.objects.filter(email='a@x.co').exists())
+
+    def test_prices_use_colombian_format(self):
+        from catalog.models import ProviderProfile
+        prov = User.objects.create_user('p@x.co', 'p@x.co', PWD, role='provider')
+        profile = ProviderProfile.objects.create(user=prov, business_name='Vet', zone='Suba')
+        Service.objects.create(provider=profile, service_type='grooming', title='Baño', reference_price=45000)
+        r = Client().get('/buscar/')
+        self.assertContains(r, '$45.000 COP')
+        self.assertContains(r, '1 servicio encontrado')
+
+    def test_home_shows_four_categories(self):
+        r = Client().get('/')
+        for label in ('Veterinaria', 'Peluquería', 'Paseo', 'Cuidado temporal'):
+            self.assertContains(r, label)
