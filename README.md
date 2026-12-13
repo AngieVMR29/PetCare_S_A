@@ -36,7 +36,7 @@ python manage.py runserver
 
 Luego abrir http://127.0.0.1:8000. El panel de administración está en `/admin/`.
 
-Pruebas automáticas (11 pruebas: flujo completo del MVP, calificaciones, mejoras de la iteración y de la evaluación heurística):
+Pruebas automáticas (13 pruebas: flujo completo del MVP, calificaciones, mejoras de la iteración, de la evaluación heurística y de la prueba con usuarios simulados):
 
 ```
 python manage.py test
