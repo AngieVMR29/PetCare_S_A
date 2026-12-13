@@ -186,3 +186,12 @@ class HeuristicUiTests(TestCase):
         self.assertIn(f'?service_type=walk#servicio-{self.s.pk}', page)
         detail = self.client.get(f'/proveedores/{self.s.provider.pk}/?service_type=walk').content.decode()
         self.assertIn('/buscar/?service_type=walk', detail)
+
+
+class SimulatedTestFixes(TestCase):
+    """Correcciones de la prueba con usuarios simulados."""
+
+    def test_login_with_email_for_demo_style_accounts(self):
+        User.objects.create_user('cuenta_demo', 'demo@x.co', 'Clave12345', role=User.Role.OWNER)
+        r = self.client.post('/cuenta/ingresar/', {'username': 'Demo@x.co', 'password': 'Clave12345'})
+        self.assertEqual(r.status_code, 302)

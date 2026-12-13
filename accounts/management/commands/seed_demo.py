@@ -88,6 +88,15 @@ class Command(BaseCommand):
         Review.objects.get_or_create(booking=done, defaults={
             'rating': 5, 'comment': 'Muy amables y puntuales. Me explicaron todo el plan de vacunas.'})
 
+        # Un paseo confirmado para hoy, para que el proveedor pueda marcarlo como finalizado (tarea T6).
+        paseo_hoy = Service.objects.filter(provider=profile, service_type='walk').first()
+        if paseo_hoy:
+            BookingRequest.objects.get_or_create(
+                owner=owner, service=paseo_hoy, pet_name='Rocky',
+                defaults={'pet_species': 'Perro - Beagle', 'status': BookingRequest.Status.CONFIRMED,
+                          'date': datetime.date.today(), 'time': datetime.time(7, 0)},
+            )
+
         # Un paseo ya finalizado sin calificar, para la tarea T5 de las pruebas de usabilidad.
         paseo = Service.objects.filter(title='Paseo grupal de 45 minutos').first()
         if paseo:
