@@ -12,7 +12,7 @@
     {% if b.status == 'pending' %}
     <div class="row" style="margin-top:.5rem">
       <form method="post" action="{% url 'bookings:accept' b.pk %}">{% csrf_token %}<button class="btn">Aceptar</button></form>
-      <form method="post" action="{% url 'bookings:reject' b.pk %}" class="reject">{% csrf_token %}
+      <form method="post" action="{% url 'bookings:reject' b.pk %}" class="reject" onsubmit="return confirm('¿Rechazar esta solicitud? Se avisará al propietario.')">{% csrf_token %}
         <input name="reason" placeholder="Motivo (opcional)" aria-label="Motivo del rechazo (opcional)"><button class="btn danger">Rechazar</button>
       </form>
     </div>

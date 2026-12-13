@@ -171,3 +171,18 @@ class HeuristicReviewTests(TestCase):
         d = datetime.date.today() + datetime.timedelta(days=5)
         self.client.post(f'/reservar/{self.service.pk}/', {'pet_name': 'Max', 'pet_species': 'Perro', 'date': d, 'time': '10:00'})
         self.assertTrue(Notification.objects.filter(message__contains=d.strftime('%d/%m/%Y')).exists())
+
+
+class HeuristicUiTests(TestCase):
+    def setUp(self):
+        from catalog.models import ProviderProfile
+        prov = User.objects.create_user('p2@x.co', 'p2@x.co', 'Clave12345', role=User.Role.PROVIDER)
+        p = ProviderProfile.objects.create(user=prov, business_name='Huellitas', zone='Suba')
+        self.s = Service.objects.create(provider=p, service_type='walk', title='Paseo', reference_price=15000)
+
+    def test_zone_suggestions_and_back_link_keep_filters(self):
+        page = self.client.get('/buscar/?service_type=walk').content.decode()
+        self.assertIn('<option value="Suba">', page)
+        self.assertIn(f'?service_type=walk#servicio-{self.s.pk}', page)
+        detail = self.client.get(f'/proveedores/{self.s.provider.pk}/?service_type=walk').content.decode()
+        self.assertIn('/buscar/?service_type=walk', detail)

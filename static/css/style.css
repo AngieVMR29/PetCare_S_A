@@ -78,3 +78,6 @@ input[type=checkbox],input[type=radio]{width:auto;margin-right:.4rem;accent-colo
 .reject{display:flex;gap:.5rem;flex-wrap:wrap;flex:1 1 18rem}
 .reject input{flex:1;min-width:10rem}
 @media(max-width:480px){main{padding:.75rem}h1{font-size:1.6rem}}
+
+/* El servicio elegido en la búsqueda se resalta al abrir el perfil */
+.servicio:target{border-color:var(--g);box-shadow:0 0 0 3px rgba(47,111,79,.25)}

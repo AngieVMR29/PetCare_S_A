@@ -27,7 +27,8 @@ class SearchForm(forms.Form):
     service_type = forms.ChoiceField(
         label='Tipo', required=False, choices=[('', 'Todos los servicios')] + Service.Type.choices
     )
-    zone = forms.CharField(label='Zona', required=False)
+    zone = forms.CharField(label='Zona', required=False,
+                           widget=forms.TextInput(attrs={'list': 'zonas', 'placeholder': 'Ej: Chapinero', 'autocomplete': 'off'}))
     min_price = forms.DecimalField(label='Precio mín.', required=False, min_value=0)
     max_price = forms.DecimalField(label='Precio máx.', required=False, min_value=0)
 
