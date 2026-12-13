@@ -6,7 +6,7 @@
 <form method="get" class="card filters">
   {% if form.non_field_errors %}<div class="msg error full">{{ form.non_field_errors|join:" " }}</div>{% endif %}
   <div>{{ form.service_type.label_tag }}{{ form.service_type }}</div>
-  <div>{{ form.zone.label_tag }}{{ form.zone }}</div>
+  <div>{{ form.zone.label_tag }}{{ form.zone }}<datalist id="zonas">{% for z in zones %}<option value="{{ z }}">{% endfor %}</datalist></div>
   <div>{{ form.min_price.label_tag }}{{ form.min_price }}</div>
   <div>{{ form.max_price.label_tag }}{{ form.max_price }}</div>
   <div class="actions"><button class="btn">Filtrar</button><a class="btn sec" href="{% url 'catalog:search' %}">Quitar filtros</a></div>
@@ -20,7 +20,7 @@
     <p>{{ s.provider.business_name }} · {{ s.provider.zone }}</p>
     {% if s.rating %}<p><span class="stars" aria-hidden="true">{{ s.rating.avg|stars }}</span> <strong>{{ s.rating.avg|floatformat:1 }}</strong> <span class="muted">({{ s.rating.total }} reseña{{ s.rating.total|pluralize }})</span></p>{% else %}<p class="muted">Sin reseñas aún</p>{% endif %}
     <p class="price">{{ s.reference_price|cop }} COP</p>
-    <a class="btn" href="{% url 'catalog:provider_detail' s.provider.pk %}">Ver perfil</a>
+    <a class="btn" href="{% url 'catalog:provider_detail' s.provider.pk %}?{{ request.GET.urlencode }}#servicio-{{ s.pk }}">Ver perfil</a>
   </div>
 {% empty %}
   <p class="muted">No hay resultados. Prueba ampliando la búsqueda o quitando filtros.</p>

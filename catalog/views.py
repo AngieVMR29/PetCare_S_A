@@ -41,7 +41,9 @@ def search(request):
     for s in services:
         r = ratings.get(s.provider_id)
         s.rating = {'avg': round(r['avg'], 1), 'total': r['total']} if r else None
-    return render(request, 'catalog/search.html', {'form': form, 'services': services})
+    # Sugerencias de zona con las zonas donde hay proveedores (evita escribir una zona sin resultados).
+    zones = ProviderProfile.objects.order_by('zone').values_list('zone', flat=True).distinct()
+    return render(request, 'catalog/search.html', {'form': form, 'services': services, 'zones': zones})
 
 
 def provider_detail(request, pk):

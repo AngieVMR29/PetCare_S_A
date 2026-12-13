@@ -2,7 +2,7 @@
 {% load petcare %}
 {% block title %}{{ provider.business_name }} · PetCare{% endblock %}
 {% block content %}
-<p><a href="{% url 'catalog:search' %}">← Volver a los resultados</a></p>
+<p><a href="{% url 'catalog:search' %}{% if request.GET %}?{{ request.GET.urlencode }}{% endif %}">← Volver a los resultados</a></p>
 <div class="card">
   <h2>{{ provider.business_name }}</h2>
   {% if rating.total %}<p><span class="stars" aria-hidden="true">{{ rating.avg|stars }}</span> <strong>{{ rating.avg|floatformat:1 }}</strong> <span class="muted">({{ rating.total }} reseña{{ rating.total|pluralize }})</span></p>
@@ -12,7 +12,7 @@
 </div>
 <h3>Servicios</h3>
 {% for s in services %}
-  <div class="card">
+  <div class="card servicio" id="servicio-{{ s.pk }}">
     <strong>{{ s.title }}</strong> <span class="muted">({{ s.get_service_type_display }})</span>
     <p>{{ s.description }}</p>
     <p class="price">{{ s.reference_price|cop }} COP <span class="muted">precio de referencia</span></p>
