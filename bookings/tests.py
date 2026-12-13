@@ -140,3 +140,34 @@ class UsabilityImprovementsTests(TestCase):
         r = Client().get('/')
         for label in ('Veterinaria', 'Peluquería', 'Paseo', 'Cuidado temporal'):
             self.assertContains(r, label)
+
+
+class HeuristicReviewTests(TestCase):
+    """Correcciones de la evaluación heurística del MVP."""
+
+    def setUp(self):
+        from accounts.models import User
+        from catalog.models import ProviderProfile, Service
+        self.owner = User.objects.create_user('o@x.co', 'o@x.co', 'Clave12345', role=User.Role.OWNER, first_name='Laura')
+        prov = User.objects.create_user('p@x.co', 'p@x.co', 'Clave12345', role=User.Role.PROVIDER, first_name='Carlos')
+        profile = ProviderProfile.objects.create(user=prov, business_name='Patitas', zone='Chapinero')
+        self.service = Service.objects.create(provider=profile, service_type='grooming', title='Baño', reference_price=45000)
+        self.client.login(username='o@x.co', password='Clave12345')
+
+    def test_past_booking_cannot_be_cancelled_and_user_is_told(self):
+        import datetime
+        b = BookingRequest.objects.create(owner=self.owner, service=self.service, pet_name='Max', pet_species='Perro',
+                                          date=datetime.date.today() - datetime.timedelta(days=2),
+                                          time=datetime.time(9), status='confirmed')
+        page = self.client.get('/mis-reservas/').content.decode()
+        self.assertNotIn('>Cancelar<', page)
+        r = self.client.post(f'/mis-reservas/{b.pk}/cancelar/', follow=True)
+        self.assertContains(r, 'ya no se puede cancelar')
+        b.refresh_from_db()
+        self.assertEqual(b.status, 'confirmed')
+
+    def test_notices_use_colombian_date(self):
+        import datetime
+        d = datetime.date.today() + datetime.timedelta(days=5)
+        self.client.post(f'/reservar/{self.service.pk}/', {'pet_name': 'Max', 'pet_species': 'Perro', 'date': d, 'time': '10:00'})
+        self.assertTrue(Notification.objects.filter(message__contains=d.strftime('%d/%m/%Y')).exists())

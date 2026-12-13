@@ -2,6 +2,7 @@
 {% block title %}Avisos · PetCare{% endblock %}
 {% block content %}
 <h2>Avisos</h2>
+{% if items %}<p>{% if user.is_provider %}<a class="btn sec" href="{% url 'bookings:received' %}">Ir a Solicitudes</a>{% elif user.is_owner %}<a class="btn sec" href="{% url 'bookings:my_bookings' %}">Ir a Mis reservas</a>{% endif %}</p>{% endif %}
 {% for n in items %}
   <div class="card">{{ n.message }}<br><span class="muted">{{ n.created_at|date:"d/m/Y H:i" }}</span></div>
 {% empty %}<p class="muted">No tienes avisos.</p>{% endfor %}
