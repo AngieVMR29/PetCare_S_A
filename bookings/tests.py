@@ -195,3 +195,15 @@ class SimulatedTestFixes(TestCase):
         User.objects.create_user('cuenta_demo', 'demo@x.co', 'Clave12345', role=User.Role.OWNER)
         r = self.client.post('/cuenta/ingresar/', {'username': 'Demo@x.co', 'password': 'Clave12345'})
         self.assertEqual(r.status_code, 302)
+
+
+class SimulatedTestUiFixes(TestCase):
+    def test_price_filter_accepts_colombian_format(self):
+        from catalog.models import ProviderProfile
+        prov = User.objects.create_user('p3@x.co', 'p3@x.co', 'Clave12345', role=User.Role.PROVIDER)
+        p = ProviderProfile.objects.create(user=prov, business_name='Vet', zone='Kennedy', schedule='Lun a Vie, 8 a 17')
+        Service.objects.create(provider=p, service_type='vet', title='Consulta', reference_price=45000)
+        Service.objects.create(provider=p, service_type='vet', title='Cirugía', reference_price=300000)
+        page = self.client.get('/buscar/', {'max_price': '$50.000'}).content.decode()
+        self.assertIn('1 servicio encontrado', page)
+        self.assertIn('Consulta', page)

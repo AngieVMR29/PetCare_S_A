@@ -81,3 +81,5 @@ input[type=checkbox],input[type=radio]{width:auto;margin-right:.4rem;accent-colo
 
 /* El servicio elegido en la búsqueda se resalta al abrir el perfil */
 .servicio:target{border-color:var(--g);box-shadow:0 0 0 3px rgba(47,111,79,.25)}
+.choices.col{flex-direction:column;align-items:flex-start}
+.aviso-horario{background:var(--g2);border-radius:6px;padding:.5rem .7rem;margin:.2rem 0 .8rem}

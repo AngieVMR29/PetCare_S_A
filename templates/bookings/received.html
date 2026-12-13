@@ -18,6 +18,8 @@
     </div>
     {% elif b.can_be_completed %}
     <form method="post" action="{% url 'bookings:complete' b.pk %}" style="margin-top:.5rem">{% csrf_token %}<button class="btn sec">Marcar como finalizado</button></form>
+    {% elif b.status == 'confirmed' %}
+    <p class="muted">Podrás marcarlo como finalizado desde el {{ b.date|date:"d/m/Y" }}.</p>
     {% endif %}
     {% if b.review %}<p><span class="stars" aria-label="{{ b.review.rating }} de 5">{{ b.review.rating|stars }}</span> «{{ b.review.comment }}»</p>{% endif %}
   </div>
