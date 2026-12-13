@@ -9,7 +9,7 @@ from catalog.models import Service
 
 from .forms import BookingForm, RejectForm, ReviewForm
 from .models import BookingRequest, Notification, Review
-from .notifications import notify
+from .notifications import fecha, notify
 
 Status = BookingRequest.Status
 
@@ -24,7 +24,7 @@ def create_booking(request, service_id):
         booking.owner = request.user
         booking.service = service
         booking.save()
-        notify(service.provider.user, f'Nueva solicitud de {request.user.first_name} para «{service.title}» el {booking.date}.')
+        notify(service.provider.user, f'Nueva solicitud de {request.user.first_name} para «{service.title}» el {fecha(booking.date)}.')
         messages.success(request, 'Solicitud enviada. Quedó en estado Pendiente.')
         return redirect('bookings:my_bookings')
     return render(request, 'bookings/booking_form.html', {'form': form, 'service': service})
@@ -40,11 +40,16 @@ def my_bookings(request):
 @role_required(User.Role.OWNER)
 def cancel_booking(request, pk):
     booking = get_object_or_404(BookingRequest, pk=pk, owner=request.user)
-    if request.method == 'POST' and booking.status in (Status.PENDING, Status.CONFIRMED) and booking.date >= timezone.localdate():
+    if request.method != 'POST':
+        return redirect('bookings:my_bookings')
+    if booking.can_be_cancelled:
         booking.status = Status.CANCELLED
         booking.save(update_fields=['status'])
-        notify(booking.service.provider.user, f'{request.user.first_name} canceló su solicitud de «{booking.service.title}» del {booking.date}.')
+        notify(booking.service.provider.user, f'{request.user.first_name} canceló su solicitud de «{booking.service.title}» del {fecha(booking.date)}.')
         messages.success(request, 'Solicitud cancelada.')
+    else:
+        # Antes no pasaba nada y el usuario no sabía por qué (hallazgo de la evaluación heurística).
+        messages.error(request, 'Esta solicitud ya no se puede cancelar porque su fecha ya pasó.')
     return redirect('bookings:my_bookings')
 
 
@@ -84,7 +89,7 @@ def _respond(request, pk, new_status):
     if request.method != 'POST' or booking.status != Status.PENDING:
         return redirect('bookings:received')
     booking.status = new_status
-    msg = f'Tu solicitud de «{booking.service.title}» para el {booking.date} fue {booking.get_status_display().lower()}.'
+    msg = f'Tu solicitud de «{booking.service.title}» para el {fecha(booking.date)} fue {booking.get_status_display().lower()}.'
     if new_status == Status.REJECTED:
         form = RejectForm(request.POST)
         booking.rejection_reason = form.cleaned_data['reason'] if form.is_valid() else ''
@@ -103,7 +108,7 @@ def complete_booking(request, pk):
     if request.method == 'POST' and booking.can_be_completed:
         booking.status = Status.COMPLETED
         booking.save(update_fields=['status'])
-        notify(booking.owner, f'Tu servicio «{booking.service.title}» del {booking.date} quedó finalizado. '
+        notify(booking.owner, f'Tu servicio «{booking.service.title}» del {fecha(booking.date)} quedó finalizado. '
                               f'Ya puedes calificarlo en Mis reservas.')
         messages.success(request, 'Servicio marcado como finalizado.')
     return redirect('bookings:received')

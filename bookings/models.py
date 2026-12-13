@@ -30,6 +30,12 @@ class BookingRequest(models.Model):
         return f'{self.pet_name} – {self.service.title} ({self.get_status_display()})'
 
     @property
+    def can_be_cancelled(self):
+        """RF-12: se puede cancelar una solicitud pendiente o confirmada antes de su fecha."""
+        from django.utils import timezone
+        return self.status in (self.Status.PENDING, self.Status.CONFIRMED) and self.date >= timezone.localdate()
+
+    @property
     def can_be_completed(self):
         """El proveedor marca como finalizada una reserva confirmada cuya fecha ya llegó."""
         from django.utils import timezone

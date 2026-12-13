@@ -11,8 +11,10 @@
       <span class="st st-{{ b.status }}">{{ b.get_status_display }}</span>
       {% if b.rejection_reason %}<span class="muted">Motivo: {{ b.rejection_reason }}</span>{% endif %}
     </div>
-    {% if b.status == 'pending' or b.status == 'confirmed' %}
+    {% if b.can_be_cancelled %}
     <form method="post" action="{% url 'bookings:cancel' b.pk %}">{% csrf_token %}<button class="btn danger">Cancelar</button></form>
+    {% elif b.status == 'confirmed' %}
+    <span class="muted">El proveedor debe marcarla como finalizada para que puedas calificarla.</span>
     {% elif b.can_be_reviewed %}
     <a class="btn" href="{% url 'bookings:review' b.pk %}">Calificar servicio</a>
     {% elif b.review %}
