@@ -50,13 +50,13 @@ Para cargar usuarios, servicios y una reserva de ejemplo (se puede repetir sin d
 python manage.py seed_demo
 ```
 
-| Rol | Usuario | Contraseña |
+| Rol | Correo (o usuario) | Contraseña |
 |---|---|---|
 | Administrador | `admin_demo` | `Prueba123*` |
-| Propietario | `propietario_demo` | `Prueba123*` |
-| Proveedor | `proveedor_demo` | `Prueba123*` |
+| Propietario | `propietario@petcare.test` (`propietario_demo`) | `Prueba123*` |
+| Proveedor | `proveedor@petcare.test` (`proveedor_demo`) | `Prueba123*` |
 
-Incluye tres proveedores (Patitas Felices en Chapinero, Huellitas Spa en Suba y VetCasa en Kennedy) con 8 servicios, una solicitud pendiente del propietario para su perro Max, un servicio ya finalizado con su reseña y un paseo finalizado de su perra Luna, listo para calificar en las pruebas de usabilidad.
+Incluye tres proveedores (Patitas Felices en Chapinero, Huellitas Spa en Suba y VetCasa en Kennedy) con 8 servicios, una solicitud pendiente del propietario para su perro Max, un servicio ya finalizado con su reseña un paseo finalizado de su perra Luna, listo para calificar, y un paseo confirmado para hoy de su perro Rocky, que el proveedor puede marcar como finalizado (pruebas de usabilidad).
 
 Solo para entornos de prueba: no ejecutar en un sitio de producción.
 

@@ -54,4 +54,8 @@ class EmailAuthenticationForm(AuthenticationForm):
     }
 
     def clean_username(self):
-        return self.cleaned_data['username'].lower()
+        # Se puede ingresar con el correo aunque el usuario tenga otro nombre de usuario
+        # (hallazgo de la prueba simulada: las cuentas de prueba pedían escribir un usuario en un campo de correo).
+        value = self.cleaned_data['username'].strip().lower()
+        user = User.objects.filter(email__iexact=value).first()
+        return user.username if user else value
