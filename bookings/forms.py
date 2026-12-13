@@ -46,7 +46,7 @@ class ReviewForm(forms.ModelForm):
     rating = forms.TypedChoiceField(
         label='Calificación', coerce=int,
         choices=[(5, '★★★★★ Excelente'), (4, '★★★★ Bueno'), (3, '★★★ Regular'), (2, '★★ Malo'), (1, '★ Muy malo')],
-        widget=forms.RadioSelect(attrs={'class': 'choices'}),
+        widget=forms.RadioSelect(attrs={'class': 'choices col'}),
         error_messages={'required': 'Elige de 1 a 5 estrellas.'},
     )
 
